@@ -836,6 +836,130 @@ theorem standardNormalizedCechX1Restriction_twistingFrame
   erw [standardNormalizedCechX1Restriction_restrictTop_assoc]
   exact x1TwistingSheafIso_overlap_naturality k n
 
+/-- The overlap trivialization obtained by restricting the first standard
+chart frame. The chosen Cech overlap frame is still the `X₁` frame
+`overlapTwistingSheafIso`. -/
+noncomputable def overlapX0TwistingSheafIso
+    (k : Type u) [CommRing k] (n : ℤ) :
+    (twistingSheaf k n).restrict (standardOverlap k).ι ≅
+      overlapTrivialModule k :=
+  ((Scheme.Modules.restrictFunctorCongr
+      (overlapToX0_comp_x0BasicOpen_ι k)).app (twistingSheaf k n)).symm ≪≫
+    (Scheme.Modules.restrictFunctorComp
+      (overlapToX0 k) (x0BasicOpen k).ι).app (twistingSheaf k n) ≪≫
+    (Scheme.Modules.restrictFunctor (overlapToX0 k)).mapIso
+      (x0TwistingSheafIso k n) ≪≫
+    Scheme.Modules.restrictUnitIso (overlapToX0 k)
+
+/-- Naturality of the first-chart trivialization for restriction to the
+standard overlap, before the change to the chosen second-chart frame. -/
+@[reassoc]
+theorem x0TwistingSheafIso_overlap_naturality
+    (k : Type u) [CommRing k] (n : ℤ) :
+    ((twistingSheaf k n).restrict (x0BasicOpen k).ι).presheaf.map
+        (homOfLE (show (overlapToX0 k) ''ᵁ
+          (⊤ : (overlapScheme k).Opens) ≤ ⊤ from le_top)).op ≫
+      (x0TwistingSheafIso k n).hom.app ((overlapToX0 k) ''ᵁ ⊤) ≫
+        (Scheme.Modules.restrictUnitIso (overlapToX0 k)).hom.app ⊤ =
+    (x0TwistingSheafIso k n).hom.app ⊤ ≫
+      (x0TrivialModule k).presheaf.map
+        (homOfLE (show (overlapToX0 k) ''ᵁ
+          (⊤ : (overlapScheme k).Opens) ≤ ⊤ from le_top)).op ≫
+        (Scheme.Modules.restrictUnitIso (overlapToX0 k)).hom.app ⊤ := by
+  exact (x0TwistingSheafIso k n).hom.mapPresheaf.naturality_assoc
+    (homOfLE (show (overlapToX0 k) ''ᵁ
+      (⊤ : (overlapScheme k).Opens) ≤ ⊤ from le_top)).op
+    ((Scheme.Modules.restrictUnitIso (overlapToX0 k)).hom.app ⊤)
+
+/-- The top component of the first-chart overlap trivialization exposes the
+two structural restriction transports followed by the restricted frame. -/
+private theorem overlapX0TwistingSheafIso_hom_app_top
+    (k : Type u) [CommRing k] (n : ℤ) :
+    (overlapX0TwistingSheafIso k n).hom.app ⊤ =
+      ((Scheme.Modules.restrictFunctorCongr
+        (overlapToX0_comp_x0BasicOpen_ι k)).app (twistingSheaf k n)).inv.app ⊤ ≫
+        ((Scheme.Modules.restrictFunctorComp
+          (overlapToX0 k) (x0BasicOpen k).ι).app (twistingSheaf k n)).hom.app ⊤ ≫
+          (x0TwistingSheafIso k n).hom.app ((overlapToX0 k) ''ᵁ ⊤) ≫
+            (Scheme.Modules.restrictUnitIso (overlapToX0 k)).hom.app ⊤ := by
+  rfl
+
+/-- The native restriction on the trivial first-chart module. -/
+noncomputable def x0TrivialTopRestriction
+    (k : Type u) [CommRing k] :
+    Γ(x0TrivialModule k, ⊤) ⟶ Γ(overlapTrivialModule k, ⊤) :=
+  (x0TrivialModule k).presheaf.map
+      (homOfLE (show (overlapToX0 k) ''ᵁ
+        (⊤ : (overlapScheme k).Opens) ≤ ⊤ from le_top)).op ≫
+    (Scheme.Modules.restrictUnitIso (overlapToX0 k)).hom.app ⊤
+
+/-- Native first-chart restriction on trivial modules agrees on elements
+with the scheme's restriction of global functions. -/
+theorem x0TrivialTopRestriction_apply
+    (k : Type u) [CommRing k] (s : Γ(x0TrivialModule k, ⊤)) :
+    x0TrivialTopRestriction k s = (overlapToX0 k).appTop s := by
+  let r := overlapToX0 k
+  change
+    ((x0ChartScheme k).presheaf.map
+        (homOfLE (show r ''ᵁ (⊤ : (overlapScheme k).Opens) ≤ ⊤ from le_top)).op ≫
+      (r.appIso ⊤).hom) s = r.appTop s
+  rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
+  change r.appLE ⊤ (r ⁻¹ᵁ ⊤) le_rfl s = r.app ⊤ s
+  rw [Scheme.Hom.appLE_eq_app]
+
+/-- Restriction from the first standard chart to the overlap commutes with
+the first-chart frame, without changing the overlap frame. -/
+@[reassoc]
+theorem standardNormalizedCechX0Restriction_nativeTwistingFrame
+    (k : Type u) [CommRing k] (n : ℤ) :
+    (sectionsRestrictTopIso (twistingSheaf k n) (x0BasicOpen k)).inv ≫
+        standardNormalizedCechX0Restriction (twistingSheaf k n) ≫
+          (sectionsRestrictTopIso (twistingSheaf k n) (standardOverlap k)).hom ≫
+            (overlapX0TwistingSheafIso k n).hom.app ⊤ =
+      (x0TwistingSheafIso k n).hom.app ⊤ ≫
+        x0TrivialTopRestriction k := by
+  rw [overlapX0TwistingSheafIso_hom_app_top]
+  erw [standardNormalizedCechX0Restriction_restrictTop_assoc]
+  exact x0TwistingSheafIso_overlap_naturality k n
+
+/-- The change from the first-chart frame to the chosen second-chart frame
+on top overlap sections. Its explicit Laurent multiplier is a separate
+comparison from the native restriction square. -/
+noncomputable def overlapX0ToX1TopIso
+    (k : Type u) [CommRing k] (n : ℤ) :
+    Γ(overlapTrivialModule k, ⊤) ≅ Γ(overlapTrivialModule k, ⊤) :=
+  (modulesIsoApp (overlapX0TwistingSheafIso k n) ⊤).symm ≪≫
+    modulesIsoApp (overlapTwistingSheafIso k n) ⊤
+
+/-- Composing the first overlap frame with the change of frame gives the
+chosen second overlap frame. -/
+@[reassoc]
+theorem overlapX0TwistingSheafIso_changeFrame
+    (k : Type u) [CommRing k] (n : ℤ) :
+    (overlapX0TwistingSheafIso k n).hom.app ⊤ ≫
+        (overlapX0ToX1TopIso k n).hom =
+      (overlapTwistingSheafIso k n).hom.app ⊤ := by
+  change (modulesIsoApp (overlapX0TwistingSheafIso k n) ⊤).hom ≫
+      (modulesIsoApp (overlapX0TwistingSheafIso k n) ⊤).inv ≫
+        (modulesIsoApp (overlapTwistingSheafIso k n) ⊤).hom =
+    (modulesIsoApp (overlapTwistingSheafIso k n) ⊤).hom
+  rw [Iso.hom_inv_id_assoc]
+
+/-- First-chart restriction in the chosen overlap frame factors through
+native restriction of coefficients followed by the change of frame. -/
+@[reassoc]
+theorem standardNormalizedCechX0Restriction_twistingFrame
+    (k : Type u) [CommRing k] (n : ℤ) :
+    (sectionsRestrictTopIso (twistingSheaf k n) (x0BasicOpen k)).inv ≫
+        standardNormalizedCechX0Restriction (twistingSheaf k n) ≫
+          (sectionsRestrictTopIso (twistingSheaf k n) (standardOverlap k)).hom ≫
+            (overlapTwistingSheafIso k n).hom.app ⊤ =
+      (x0TwistingSheafIso k n).hom.app ⊤ ≫
+        x0TrivialTopRestriction k ≫ (overlapX0ToX1TopIso k n).hom := by
+  simpa only [overlapX0TwistingSheafIso_changeFrame] using
+    standardNormalizedCechX0Restriction_nativeTwistingFrame_assoc k n
+      (overlapX0ToX1TopIso k n).hom
+
 /-- In the polynomial/Laurent section coordinates, restriction from the
 second chart sends `q(u)` to `q(t⁻¹)`. The overlap uses the same `X₁` frame,
 so this restriction has no additional twisting factor. -/
